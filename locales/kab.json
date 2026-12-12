@@ -20,7 +20,7 @@
   "formIntro": "Bdu s wayen tessneḍ. Ur ilaq ara ad tččareḍ urtiyen i d-yettwabedren d afrayan.",
   "lemmaLabel": "Awal aqbayli / alem *",
   "lemmaHelp": "Aru awal s tira talatinit i tettwasemrasen.",
-  "meaningLabel": "Anamek neɣ tasuqilt *",
+  "meaningLabel": "Anamek neɣ tasuqilt (s teglizit) *",
   "posLabel": "Taggayt tajerrumant *",
   "choose": "Fren…",
   "noun": "Isem",
@@ -77,5 +77,6 @@
   "patternIntro": "Imedyaten-a sɛan taggayt tajerrumant yiwet akked taggara yettemcabin. D imedyaten i usenqed n umdan, mačči d ilugan n usget i yettwasnulfan s wudem awurman.",
   "noPattern": "Ulac amedya i yettemcabin. Ilaq amsefrak ad yefren tasleḍt.",
   "examplePattern": "{lemma} → {plural} ({gender})",
-  "repoSnapshot": "Aɣbalu n umawal: apertium-kab.kab.lexd, taɣult master."
+  "repoSnapshot": "Aɣbalu n umawal: apertium-kab.kab.lexd, taɣult master.",
+  "meaningHelp": "Ttxil-k aru tasuqilt s teglizit akken ad ttwasemres deg apertium-kab-eng."
 }

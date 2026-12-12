@@ -193,6 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     currentEntry = {
       lemma: String(data.get("lemma")).trim(),
       meaning: String(data.get("meaning")).trim(),
+      meaning_language: "en",
       part_of_speech: String(data.get("pos")),
       gender: String(data.get("gender") || ""),
       plural: String(data.get("plural") || "").trim(),
@@ -208,7 +209,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const title = labelFor("issueTitle") + currentEntry.lemma;
     const body = [
       labelFor("issueBody") + currentEntry.lemma,
-      `- **Meaning / translation:** ${currentEntry.meaning}`,
+      `- **Meaning / translation (en):** ${currentEntry.meaning}`,
       `- **Part of speech:** ${currentEntry.part_of_speech}`,
       `- **Gender:** ${currentEntry.gender || labelFor("noValue")}`,
       `- **Plural:** ${currentEntry.plural || labelFor("noValue")}`,

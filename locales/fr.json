@@ -20,7 +20,7 @@
   "formIntro": "Commencez avec les informations dont vous disposez. Les champs facultatifs peuvent rester vides.",
   "lemmaLabel": "Mot kabyle / lemme *",
   "lemmaHelp": "Écrivez le mot dans son orthographe latine habituelle.",
-  "meaningLabel": "Sens ou traduction *",
+  "meaningLabel": "Sens ou traduction (en anglais) *",
   "posLabel": "Catégorie grammaticale *",
   "choose": "Choisir…",
   "noun": "Nom",
@@ -77,5 +77,6 @@
   "patternIntro": "Ces exemples partagent la même catégorie grammaticale et une terminaison proche. Ils servent de références à vérifier, pas de règles flexionnelles automatiques.",
   "noPattern": "Aucun exemple de modèle proche trouvé. Un responsable devra choisir l’analyse.",
   "examplePattern": "{lemma} → {plural} ({gender})",
-  "repoSnapshot": "Source du lexique : apertium-kab.kab.lexd, branche master du projet."
+  "repoSnapshot": "Source du lexique : apertium-kab.kab.lexd, branche master du projet.",
+  "meaningHelp": "Veuillez saisir la traduction en anglais afin qu’elle puisse être réutilisée dans apertium-kab-eng."
 }

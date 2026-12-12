@@ -20,7 +20,7 @@
   "formIntro": "Start with what you know. Fields marked optional can be left empty.",
   "lemmaLabel": "Kabyle word / lemma *",
   "lemmaHelp": "Write the word in its usual Latin spelling.",
-  "meaningLabel": "Meaning or translation *",
+  "meaningLabel": "Meaning or translation (in English) *",
   "posLabel": "Part of speech *",
   "choose": "Choose…",
   "noun": "Noun",
@@ -77,5 +77,6 @@
   "patternIntro": "These examples share the same grammatical category and a similar ending. They are references for human review, not automatic inflection rules.",
   "noPattern": "No close pattern examples were found. A maintainer should choose the analysis.",
   "examplePattern": "{lemma} → {plural} ({gender})",
-  "repoSnapshot": "Lexicon source: apertium-kab.kab.lexd on the project’s master branch."
+  "repoSnapshot": "Lexicon source: apertium-kab.kab.lexd on the project’s master branch.",
+  "meaningHelp": "Please provide the translation in English so it can be reused in apertium-kab-eng."
 }
