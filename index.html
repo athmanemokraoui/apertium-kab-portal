@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="kab">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A community portal for contributing Kabyle lexical entries to Apertium.">
+  <title>Apertium Kabyle — Lexical contribution portal</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Apertium Kabyle home">
+      <span class="brand-mark">A</span>
+      <span><strong>Apertium Kabyle</strong><small data-i18n="tagline">Community lexical portal</small></span>
+    </a>
+    <div class="header-tools">
+      <label class="sr-only" for="language" data-i18n="languageLabel">Interface language</label>
+      <select id="language" aria-label="Interface language">
+        <option value="kab">Taqbaylit</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+      <a class="github-link" href="https://github.com/athmanemokraoui/apertium-kab" target="_blank" rel="noopener" data-i18n="sourceCode">Source code ↗</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="eyebrow">OPEN LINGUISTIC PROJECT</p>
+        <h1 data-i18n="heroTitle">Help grow the Kabyle dictionary.</h1>
+        <p class="hero-text" data-i18n="heroText">Contribute a word, its meaning and examples. You do not need to know the technical details of Apertium.</p>
+        <a class="primary-button" href="#contribute" data-i18n="startButton">Contribute a word</a>
+      </div>
+      <div class="hero-note">
+        <span class="note-icon">Aa</span>
+        <strong data-i18n="heroNoteTitle">Every word matters.</strong>
+        <p data-i18n="heroNoteText">Entries are suggestions. A maintainer reviews them before they become part of the official morphology.</p>
+      </div>
+    </section>
+
+    <section class="steps" aria-label="Contribution process">
+      <div><span>01</span><strong data-i18n="step1Title">Suggest</strong><p data-i18n="step1Text">Fill in a simple form.</p></div>
+      <div><span>02</span><strong data-i18n="step2Title">Review</strong><p data-i18n="step2Text">The community checks the entry.</p></div>
+      <div><span>03</span><strong data-i18n="step3Title">Integrate</strong><p data-i18n="step3Text">Accepted changes go through GitHub.</p></div>
+    </section>
+
+    <section class="contribute-section" id="contribute">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="formEyebrow">BEGINNER CONTRIBUTION</p>
+        <h2 data-i18n="formTitle">Suggest a lexical entry</h2>
+        <p data-i18n="formIntro">Start with what you know. Fields marked optional can be left empty.</p>
+      </div>
+      <form id="entry-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="lemma" data-i18n="lemmaLabel">Kabyle word / lemma *</label>
+            <input id="lemma" name="lemma" required maxlength="120" placeholder="e.g. axxam" autocomplete="off">
+            <small data-i18n="lemmaHelp">Write the word in its usual Latin spelling.</small>
+            <div id="lexicon-status" class="lexicon-status" role="status" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="meaning" data-i18n="meaningLabel">Meaning or translation *</label>
+            <input id="meaning" name="meaning" required maxlength="240" placeholder="e.g. house / maison">
+          </div>
+          <div class="field">
+            <label for="pos" data-i18n="posLabel">Part of speech *</label>
+            <select id="pos" name="pos" required>
+              <option value="" data-i18n="choose">Choose…</option>
+              <option value="noun" data-i18n="noun">Noun</option>
+              <option value="verb" data-i18n="verb">Verb</option>
+              <option value="adjective" data-i18n="adjective">Adjective</option>
+              <option value="adverb" data-i18n="adverb">Adverb</option>
+              <option value="pronoun" data-i18n="pronoun">Pronoun</option>
+              <option value="preposition" data-i18n="preposition">Preposition</option>
+              <option value="other" data-i18n="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gender" data-i18n="genderLabel">Gender (if applicable)</label>
+            <select id="gender" name="gender">
+              <option value="" data-i18n="notSpecified">Not specified</option>
+              <option value="masculine" data-i18n="masculine">Masculine</option>
+              <option value="feminine" data-i18n="feminine">Feminine</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="plural" data-i18n="pluralLabel">Plural form (optional)</label>
+            <input id="plural" name="plural" maxlength="120">
+          </div>
+          <div id="pattern-suggestions" class="pattern-suggestions field full" hidden></div>
+          <div class="field">
+            <label for="example" data-i18n="exampleLabel">Example sentence (optional)</label>
+            <input id="example" name="example" maxlength="500">
+          </div>
+          <div class="field full">
+            <label for="notes" data-i18n="notesLabel">Notes or source (optional)</label>
+            <textarea id="notes" name="notes" rows="3" maxlength="1000"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit" data-i18n="prepareButton">Prepare contribution</button>
+          <p class="privacy-note" data-i18n="privacyNote">Your entry stays in this browser until you download it or open a GitHub issue.</p>
+        </div>
+      </form>
+      <div id="result" class="result-panel" role="status" aria-live="polite" hidden>
+        <div><strong data-i18n="readyTitle">Your suggestion is ready.</strong><p data-i18n="readyText">Download the JSON file for your records, or open a pre-filled issue on GitHub for the maintainers.</p></div>
+        <div class="result-actions">
+          <button id="download" class="secondary-button" type="button" data-i18n="downloadButton">Download JSON</button>
+          <a id="issue-link" class="primary-button" href="#" target="_blank" rel="noopener" data-i18n="githubIssueButton">Open GitHub issue ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiers">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="everyoneEyebrow">A PLACE FOR EVERY LEVEL</p>
+        <h2 data-i18n="everyoneTitle">Contribute at your own level</h2>
+      </div>
+      <div class="tier-grid">
+        <article><span class="tier-number">01</span><h3 data-i18n="beginnerTitle">New contributor</h3><p data-i18n="beginnerText">Suggest words, translations and examples using the form above.</p></article>
+        <article><span class="tier-number">02</span><h3 data-i18n="advancedTitle">Experienced contributor</h3><p data-i18n="advancedText">Help review inflections, variants and existing lexical entries.</p></article>
+        <article><span class="tier-number">03</span><h3 data-i18n="maintainerTitle">Linguist / maintainer</h3><p data-i18n="maintainerText">Work on paradigms, lexd entries and morphology rules in the source repository.</p></article>
+      </div>
+    </section>
+
+    <section class="notice">
+      <strong data-i18n="importantTitle">A note about review</strong>
+      <p data-i18n="importantText">This is a static GitHub Pages site. It does not write directly to the Apertium dictionary or validate morphology yet. Suggestions are submitted as GitHub issues and must be checked by project maintainers before integration.</p>
+      <a href="https://github.com/athmanemokraoui/apertium-kab" target="_blank" rel="noopener" data-i18n="repoLink">View the Kabyle morphology repository ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>© Apertium Kabyle community</span>
+    <span data-i18n="footerText">Open source · Community reviewed · Built for contributors</span>
+  </footer>
+</body>
+</html>
