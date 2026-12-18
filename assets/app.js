@@ -22,15 +22,34 @@ async function loadLocale(lang) {
 }
 
 function labelFor(key) {
-  return locales[currentLocale][key] || key;
+  return locales[currentLocale]?.[key] || key;
 }
 
-/*
- * Read the actual lexd line structure used by apertium-kab:
- * lexical side + tags : surface form, with optional # comments.
- * The parser intentionally indexes entries; it does not attempt to compile
- * lexd or infer morphophonological rules.
- */
+function valueOrEmpty(formData, name) {
+  return String(formData.get(name) || "").trim();
+}
+
+function normalizeKabyle(value) {
+  return value.normalize("NFC").trim();
+}
+
+function hasUnsafeControlCharacters(value) {
+  return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value);
+}
+
+function validateOrthography(data) {
+  const checkedValues = [data.lemma, data.plural, data.annexed_form, data.verb_form, data.example];
+  if (checkedValues.some(hasUnsafeControlCharacters)) {
+    return labelFor("orthographyError");
+  }
+  const normalizedLemma = normalizeKabyle(data.lemma);
+  if (normalizedLemma !== data.lemma) {
+    return labelFor("nfcError");
+  }
+  return "";
+}
+
+/* Read the actual lexd line structure used by apertium-kab. */
 function parseLexd(source) {
   const records = [];
   const byLemma = new Map();
@@ -72,8 +91,7 @@ function getLexicon() {
 function nounBaseRecords(records, gender) {
   return records.filter((record) => {
     const tags = record.tags;
-    return tags.includes("n") &&
-      tags.includes("sg") &&
+    return tags.includes("n") && tags.includes("sg") &&
       !tags.some((tag) => ["px", "dem", "prn", "obj", "iobj", "dir", "ann"].includes(tag)) &&
       (!gender || tags.includes(gender));
   });
@@ -90,9 +108,7 @@ function findNounPatternExamples(lemma, gender) {
   }
   const stems = [...byStem.keys()].filter((stem) => stem !== candidate);
   const suffix = candidate.slice(-2);
-  const similar = stems
-    .filter((stem) => stem.slice(-2) === suffix)
-    .slice(0, 4);
+  const similar = stems.filter((stem) => stem.slice(-2) === suffix).slice(0, 4);
   const fallback = similar.length ? similar : stems.slice(0, 4);
   return fallback.map((stem) => {
     const rows = byStem.get(stem) || [];
@@ -103,6 +119,14 @@ function findNounPatternExamples(lemma, gender) {
     );
     return { stem, singular: rows[0]?.surface || stem, plural: plural?.surface || "", gender };
   }).filter((item) => item.plural);
+}
+
+function refreshConditionalFields() {
+  const pos = document.getElementById("pos")?.value;
+  const nounFields = document.getElementById("noun-fields");
+  const verbFields = document.getElementById("verb-fields");
+  if (nounFields) nounFields.hidden = pos !== "noun";
+  if (verbFields) verbFields.hidden = pos !== "verb";
 }
 
 function refreshLexiconFeedback() {
@@ -163,6 +187,47 @@ function refreshLexiconFeedback() {
   suggestions.append(list);
 }
 
+function displayValue(value) {
+  return value || labelFor("noValue");
+}
+
+function buildIssueBody(entry) {
+  return [
+    labelFor("issueBody"),
+    "",
+    "### Lexical data",
+    `- **Lemma:** ${entry.lemma}`,
+    `- **Meaning (en):** ${displayValue(entry.meaning)}`,
+    `- **Meaning (fr):** ${displayValue(entry.meaning_fr)}`,
+    `- **Part of speech:** ${displayValue(entry.part_of_speech)}`,
+    `- **Gender:** ${displayValue(entry.gender)}`,
+    `- **Number:** ${displayValue(entry.number)}`,
+    `- **State:** ${displayValue(entry.state)}`,
+    `- **Annexed form:** ${displayValue(entry.annexed_form)}`,
+    `- **Plural:** ${displayValue(entry.plural)}`,
+    `- **Verb theme/class:** ${displayValue(entry.verb_theme)}`,
+    `- **Attested verb form:** ${displayValue(entry.verb_form)}`,
+    "",
+    "### Evidence",
+    `- **Example:** ${displayValue(entry.example)}`,
+    `- **Example translation:** ${displayValue(entry.example_translation)}`,
+    `- **Source type:** ${displayValue(entry.source_type)}`,
+    `- **Source URL:** ${displayValue(entry.source_url)}`,
+    `- **Source ID / citation:** ${displayValue(entry.source_id)}`,
+    `- **Variety / region:** ${displayValue(entry.variety)}`,
+    `- **Contributor confidence:** ${displayValue(entry.confidence)}`,
+    `- **Maintainer notes:** ${displayValue(entry.notes)}`,
+    "",
+    "### Automated checks",
+    `- **Orthography confirmation:** ${entry.orthography_confirmed ? "yes" : "no"}`,
+    `- **Exact matches in current lexd source:** ${entry.exact_lemma_matches}`,
+    `- **Lexd source:** ${LEXICON_URL}`,
+    `- **Submitted at:** ${entry.submitted_at}`,
+    "",
+    "_Submitted through the Apertium Kabyle community portal. Review the source, analysis, generation behavior and regression tests before integration._"
+  ].join("\n");
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const language = document.getElementById("language");
   language.addEventListener("change", (event) => loadLocale(event.target.value));
@@ -170,8 +235,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const lemmaInput = document.getElementById("lemma");
   lemmaInput.addEventListener("input", refreshLexiconFeedback);
-  document.getElementById("pos").addEventListener("change", refreshLexiconFeedback);
+  document.getElementById("pos").addEventListener("change", () => {
+    refreshConditionalFields();
+    refreshLexiconFeedback();
+  });
   document.getElementById("gender").addEventListener("change", refreshLexiconFeedback);
+  refreshConditionalFields();
 
   try {
     await getLexicon();
@@ -189,40 +258,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    currentEntry = {
-      lemma: String(data.get("lemma")).trim(),
-      meaning: String(data.get("meaning")).trim(),
-      meaning_language: "en",
-      part_of_speech: String(data.get("pos")),
-      gender: String(data.get("gender") || ""),
-      plural: String(data.get("plural") || "").trim(),
-      example: String(data.get("example") || "").trim(),
-      notes: String(data.get("notes") || "").trim(),
+    const raw = new FormData(form);
+    const data = {
+      lemma: normalizeKabyle(valueOrEmpty(raw, "lemma")),
+      meaning: valueOrEmpty(raw, "meaning"),
+      meaning_fr: valueOrEmpty(raw, "meaning_fr"),
+      part_of_speech: valueOrEmpty(raw, "pos"),
+      gender: valueOrEmpty(raw, "gender"),
+      number: valueOrEmpty(raw, "number"),
+      state: valueOrEmpty(raw, "state"),
+      annexed_form: normalizeKabyle(valueOrEmpty(raw, "annexed_form")),
+      plural: normalizeKabyle(valueOrEmpty(raw, "plural")),
+      verb_theme: valueOrEmpty(raw, "verb_theme"),
+      verb_form: normalizeKabyle(valueOrEmpty(raw, "verb_form")),
+      example: normalizeKabyle(valueOrEmpty(raw, "example")),
+      example_translation: valueOrEmpty(raw, "example_translation"),
+      source_type: valueOrEmpty(raw, "source_type"),
+      source_url: valueOrEmpty(raw, "source_url"),
+      source_id: valueOrEmpty(raw, "source_id"),
+      variety: valueOrEmpty(raw, "variety"),
+      confidence: valueOrEmpty(raw, "confidence"),
+      notes: valueOrEmpty(raw, "notes"),
+      orthography_confirmed: raw.get("orthography_confirmed") === "on",
       interface_language: currentLocale,
       submitted_at: new Date().toISOString(),
       status: "pending-maintainer-review",
       target_project: "athmanemokraoui/apertium-kab",
       source_lexicon: LEXICON_URL,
-      exact_lemma_matches: lexiconRecords?.byLemma.get(String(data.get("lemma")).trim().toLocaleLowerCase())?.length || 0
+      exact_lemma_matches: lexiconRecords?.byLemma.get(valueOrEmpty(raw, "lemma").toLocaleLowerCase())?.length || 0
     };
-    const title = labelFor("issueTitle") + currentEntry.lemma;
-    const body = [
-      labelFor("issueBody") + currentEntry.lemma,
-      `- **Meaning / translation (en):** ${currentEntry.meaning}`,
-      `- **Part of speech:** ${currentEntry.part_of_speech}`,
-      `- **Gender:** ${currentEntry.gender || labelFor("noValue")}`,
-      `- **Plural:** ${currentEntry.plural || labelFor("noValue")}`,
-      `- **Example:** ${currentEntry.example || labelFor("noValue")}`,
-      `- **Notes / source:** ${currentEntry.notes || labelFor("noValue")}`,
-      `- **Exact matches in current lexd source:** ${currentEntry.exact_lemma_matches}`,
-      `- **Lexd source:** ${LEXICON_URL}`,
-      "",
-      "_Submitted through the Apertium Kabyle community portal. Please review the lexd entry, morphology and regression tests before integrating._"
-    ].join("\n");
+    const validationError = validateOrthography(data);
+    if (validationError) {
+      document.getElementById("lemma").setCustomValidity(validationError);
+      document.getElementById("lemma").reportValidity();
+      document.getElementById("lemma").setCustomValidity("");
+      return;
+    }
+    currentEntry = data;
+    const title = `${labelFor("issueTitle")}${currentEntry.lemma}`;
     const issueUrl = new URL(`${REPOSITORY_URL}/issues/new`);
     issueUrl.searchParams.set("title", title);
-    issueUrl.searchParams.set("body", body);
+    issueUrl.searchParams.set("body", buildIssueBody(currentEntry));
+    issueUrl.searchParams.set("labels", "portal-submission");
     document.getElementById("issue-link").href = issueUrl.toString();
     document.getElementById("result").hidden = false;
     document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "center" });

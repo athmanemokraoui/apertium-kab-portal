@@ -67,6 +67,10 @@
             <small data-i18n="meaningHelp">Please provide the translation in English so it can be reused in apertium-kab-eng.</small>
           </div>
           <div class="field">
+            <label for="meaning-fr" data-i18n="meaningFrLabel">Meaning or translation (in French)</label>
+            <input id="meaning-fr" name="meaning_fr" maxlength="240" placeholder="e.g. maison">
+          </div>
+          <div class="field">
             <label for="pos" data-i18n="posLabel">Part of speech *</label>
             <select id="pos" name="pos" required>
               <option value="" data-i18n="choose">Choose…</option>
@@ -87,18 +91,95 @@
               <option value="feminine" data-i18n="feminine">Feminine</option>
             </select>
           </div>
-          <div class="field">
-            <label for="plural" data-i18n="pluralLabel">Plural form (optional)</label>
-            <input id="plural" name="plural" maxlength="120">
+          <div id="noun-fields" class="conditional-panel full" hidden>
+            <h3 data-i18n="nounDetailsTitle">Nominal details</h3>
+            <div class="form-grid nested-grid">
+              <div class="field">
+                <label for="number" data-i18n="numberLabel">Number</label>
+                <select id="number" name="number">
+                  <option value="sg" data-i18n="singular">Singular</option>
+                  <option value="pl" data-i18n="plural">Plural</option>
+                  <option value="inv" data-i18n="invariant">Invariant</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="state" data-i18n="stateLabel">State</label>
+                <select id="state" name="state">
+                  <option value="free" data-i18n="freeState">Free state</option>
+                  <option value="annexed" data-i18n="annexedState">Annexed state</option>
+                  <option value="unknown" data-i18n="unknownState">Unknown</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="annexed-form" data-i18n="annexedFormLabel">Annexed form, if known</label>
+                <input id="annexed-form" name="annexed_form" maxlength="120" placeholder="e.g. tɣawsa">
+              </div>
+              <div class="field">
+                <label for="plural" data-i18n="pluralLabel">Plural form</label>
+                <input id="plural" name="plural" maxlength="120">
+              </div>
+            </div>
           </div>
-          <div id="pattern-suggestions" class="pattern-suggestions field full" hidden></div>
+          <div id="verb-fields" class="conditional-panel full" hidden>
+            <h3 data-i18n="verbDetailsTitle">Verbal details</h3>
+            <div class="form-grid nested-grid">
+              <div class="field">
+                <label for="verb-theme" data-i18n="verbThemeLabel">Verb theme or class</label>
+                <input id="verb-theme" name="verb_theme" maxlength="120" placeholder="e.g. theme information">
+              </div>
+              <div class="field">
+                <label for="verb-form" data-i18n="verbFormLabel">Attested conjugated form</label>
+                <input id="verb-form" name="verb_form" maxlength="120" placeholder="e.g. yett…">
+              </div>
+            </div>
+          </div>
           <div class="field">
-            <label for="example" data-i18n="exampleLabel">Example sentence (optional)</label>
+            <label for="example" data-i18n="exampleLabel">Example sentence</label>
             <input id="example" name="example" maxlength="500">
           </div>
+          <div class="field">
+            <label for="example-translation" data-i18n="exampleTranslationLabel">Example translation</label>
+            <input id="example-translation" name="example_translation" maxlength="500">
+          </div>
           <div class="field full">
-            <label for="notes" data-i18n="notesLabel">Notes or source (optional)</label>
-            <textarea id="notes" name="notes" rows="3" maxlength="1000"></textarea>
+            <label for="source-type" data-i18n="sourceTypeLabel">Source type *</label>
+            <select id="source-type" name="source_type" required>
+              <option value="" data-i18n="choose">Choose…</option>
+              <option value="native-speaker" data-i18n="sourceNative">Native-speaker knowledge</option>
+              <option value="tatoeba" data-i18n="sourceTatoeba">Tatoeba sentence</option>
+              <option value="dictionary" data-i18n="sourceDictionary">Dictionary or grammar</option>
+              <option value="corpus" data-i18n="sourceCorpus">Corpus or publication</option>
+              <option value="audio" data-i18n="sourceAudio">Audio recording</option>
+              <option value="other" data-i18n="sourceOther">Other source</option>
+            </select>
+            <small data-i18n="sourceTypeHelp">A source is required so maintainers can review the form.</small>
+          </div>
+          <div class="field">
+            <label for="source-url" data-i18n="sourceUrlLabel">Source URL</label>
+            <input id="source-url" name="source_url" type="url" maxlength="500" placeholder="https://…">
+          </div>
+          <div class="field">
+            <label for="source-id" data-i18n="sourceIdLabel">Source ID, page or citation</label>
+            <input id="source-id" name="source_id" maxlength="200">
+          </div>
+          <div class="field">
+            <label for="variety" data-i18n="varietyLabel">Variety or region</label>
+            <input id="variety" name="variety" maxlength="160" placeholder="e.g. Grande Kabylie">
+          </div>
+          <div class="field">
+            <label for="confidence" data-i18n="confidenceLabel">Contributor confidence</label>
+            <select id="confidence" name="confidence">
+              <option value="high" data-i18n="confidenceHigh">High</option>
+              <option value="medium" selected data-i18n="confidenceMedium">Medium</option>
+              <option value="low" data-i18n="confidenceLow">Low / needs checking</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="notes" data-i18n="notesLabel">Notes for maintainers</label>
+            <textarea id="notes" name="notes" rows="3" maxlength="1200"></textarea>
+          </div>
+          <div class="field full">
+            <label class="checkbox-label"><input id="orthography-confirmed" name="orthography_confirmed" type="checkbox" required> <span data-i18n="orthographyLabel">I have checked the spelling and accents in the submitted form. *</span></label>
           </div>
         </div>
         <div class="form-actions">
